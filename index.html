@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#063c53">
+  <meta name="description" content="لعبة تعليمية ثلاثية الأبعاد لاستكشاف مجموعات الحيوانات اللافقارية للصف الرابع الابتدائي.">
+  <title>رحلة مستكشف الحيوانات اللافقارية XR</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sceneHost" class="scene-host" aria-label="مشهد قاع البحر ثلاثي الأبعاد"></div>
+
+    <section id="startScreen" class="start-screen" aria-labelledby="gameTitle">
+      <div class="paper-rays" aria-hidden="true"></div>
+      <div class="floating-creature creature-one">🪼</div>
+      <div class="floating-creature creature-two">🐚</div>
+      <div class="floating-creature creature-three">🦀</div>
+
+      <div class="start-card paper-panel">
+        <div class="logo-emblem" aria-hidden="true">
+          <span class="logo-fish">🐠</span>
+          <span class="logo-xr">XR</span>
+        </div>
+        <p class="eyebrow">مغامرة علوم تفاعلية</p>
+        <h1 id="gameTitle">رحلة مستكشف<br><span>الحيوانات اللافقارية</span></h1>
+        <p class="start-description">استكشفي ست مجموعات من اللافقاريات، واجمعي النجوم، ثم افتحي صندوق الكنز لتحصلي على الوسام.</p>
+
+        <div class="start-actions">
+          <button id="startButton" class="game-button primary-button" type="button">
+            <span class="button-icon">🚀</span>
+            <span class="button-label">ابدئي الرحلة</span>
+          </button>
+          <button id="instructionsButton" class="game-button secondary-button" type="button">
+            <span class="button-icon">📖</span>
+            <span class="button-label">التعليمات</span>
+          </button>
+          <button id="musicButton" class="game-button secondary-button" type="button" aria-pressed="false">
+            <span class="button-icon">🔇</span>
+            <span class="button-label">تشغيل الموسيقى</span>
+          </button>
+          <button id="startArButton" class="game-button ar-button" type="button">
+            <span class="button-icon">📱</span>
+            <span class="button-label">تشغيل الواقع المعزز AR</span>
+          </button>
+        </div>
+
+        <div class="start-note">
+          <span>💡</span>
+          <p>يعمل الواقع المعزز الحقيقي على أجهزة متوافقة عبر اتصال آمن HTTPS. تتوفر محاكاة بالكاميرا عند عدم دعم WebXR.</p>
+        </div>
+      </div>
+    </section>
+
+    <main id="gameScreen" class="game-screen" aria-hidden="true">
+      <header class="top-bar">
+        <div class="mini-brand">
+          <span>🐠</span>
+          <div>
+            <strong>مستكشف اللافقاريات</strong>
+            <small>اختاري مجسمًا ورقيًا</small>
+          </div>
+        </div>
+
+        <div class="hud-grid" aria-label="لوحة معلومات اللعبة">
+          <div class="hud-card">
+            <span class="hud-icon">💎</span>
+            <div><small>النقاط</small><strong id="scoreValue">0</strong></div>
+          </div>
+          <div class="hud-card">
+            <span class="hud-icon">⭐</span>
+            <div><small>النجوم</small><strong id="starsValue">0</strong></div>
+          </div>
+          <div class="hud-card">
+            <span class="hud-icon">⏱️</span>
+            <div><small>المؤقت</small><strong id="timerValue">00:00</strong></div>
+          </div>
+          <div class="hud-card">
+            <span class="hud-icon">🔎</span>
+            <div><small>المكتشفة</small><strong id="discoveredValue">0/6</strong></div>
+          </div>
+        </div>
+
+        <button id="gameArButton" class="compact-ar-button" type="button">
+          <span>📱</span> AR
+        </button>
+      </header>
+
+      <aside class="mission-card paper-panel">
+        <div class="mission-title">
+          <span>🧭</span>
+          <div>
+            <strong>مهمة المستكشف</strong>
+            <small>اكتشفي المجموعات الست</small>
+          </div>
+        </div>
+        <div class="progress-track" aria-label="شريط تقدم الاكتشاف">
+          <span id="progressBar"></span>
+        </div>
+        <div class="progress-caption">
+          <span>نسبة الإنجاز</span>
+          <strong id="progressText">0%</strong>
+        </div>
+      </aside>
+
+      <div class="scene-hint">اسحبي لتدوير المشهد • اضغطي على الحيوان لاستكشافه</div>
+    </main>
+
+    <div id="infoModal" class="modal-layer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="animalTitle">
+      <article class="animal-card paper-panel">
+        <button id="modalClose" class="close-button" type="button" aria-label="إغلاق">×</button>
+        <div class="animal-heading">
+          <div id="animalIcon" class="animal-icon">🧽</div>
+          <div>
+            <p class="eyebrow">بطاقة اكتشاف</p>
+            <h2 id="animalTitle">الإسفنجيات</h2>
+          </div>
+        </div>
+
+        <section id="infoStage" class="info-stage">
+          <p id="animalFact" class="animal-fact"></p>
+          <div class="fact-grid">
+            <div class="fact-box">
+              <span>🌊</span>
+              <div><small>موطنها</small><strong id="animalHabitat"></strong></div>
+            </div>
+            <div class="fact-box">
+              <span>🔬</span>
+              <div><small>أهم صفة</small><strong id="animalFeature"></strong></div>
+            </div>
+          </div>
+          <button id="startQuestion" class="game-button primary-button full-button" type="button">
+            <span class="button-icon">🧠</span>
+            <span class="button-label">انتقلي إلى السؤال</span>
+          </button>
+        </section>
+
+        <section id="questionStage" class="question-stage" hidden>
+          <div class="question-badge">سؤال الاكتشاف</div>
+          <h3 id="questionText"></h3>
+          <div id="choices" class="choices-grid"></div>
+          <p id="feedback" class="feedback" aria-live="polite"></p>
+        </section>
+      </article>
+    </div>
+
+    <div id="instructionsModal" class="modal-layer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
+      <article class="instructions-card paper-panel">
+        <button id="instructionsClose" class="close-button" type="button" aria-label="إغلاق">×</button>
+        <p class="eyebrow">دليل المهمة</p>
+        <h2 id="instructionsTitle">كيف ألعب؟</h2>
+        <div class="instruction-list">
+          <div><span>1</span><p>اضغطي على أحد المجسمات الورقية في قاع البحر.</p></div>
+          <div><span>2</span><p>اقرئي بطاقة المعلومات ثم انتقلي إلى السؤال.</p></div>
+          <div><span>3</span><p>اختاري الإجابة الصحيحة لتحصلي على 10 نقاط ونجمة.</p></div>
+          <div><span>4</span><p>أكملي المجموعات الست وافتحي صندوق الكنز لتحصلي على الوسام.</p></div>
+          <div><span>AR</span><p>اختاري حيوانًا، وجّهي الكاميرا نحو سطح، ثم المسّي لوضعه وتحريكه.</p></div>
+        </div>
+      </article>
+    </div>
+
+    <div id="arPicker" class="modal-layer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="arPickerTitle">
+      <article class="ar-picker-card paper-panel">
+        <button id="arPickerClose" class="close-button" type="button" aria-label="إغلاق">×</button>
+        <p class="eyebrow">الواقع المعزز</p>
+        <h2 id="arPickerTitle">اختاري الحيوان الذي سيظهر أمامك</h2>
+        <div id="arCompatibility" class="ar-compatibility" role="status" aria-live="polite">جارٍ فحص توافق الجهاز…</div>
+        <div id="arPickerGrid" class="ar-picker-grid"></div>
+      </article>
+    </div>
+
+    <section id="finishOverlay" class="finish-overlay" aria-hidden="true">
+      <div class="finish-glow"></div>
+      <div id="finishBefore" class="finish-before">
+        <p class="eyebrow">اكتملت الرحلة!</p>
+        <h2>لقد اكتشفتِ جميع الحيوانات</h2>
+        <p>اضغطي على صندوق الكنز لفتح مكافأتك.</p>
+        <button id="treasureChest" class="treasure-chest" type="button" aria-label="فتح صندوق الكنز">
+          <span class="chest-lid">✨</span>
+          <span class="chest-body">🧰</span>
+          <span class="chest-shine">⭐</span>
+        </button>
+      </div>
+
+      <article id="medalCard" class="medal-card paper-panel" hidden>
+        <div class="medal-icon">🏆</div>
+        <p class="eyebrow">وسام الإنجاز</p>
+        <h2>خبير اللافقاريات</h2>
+        <p>أحسنتِ! أتممتِ رحلة الاستكشاف بنجاح.</p>
+        <div class="final-stats">
+          <div><span>💎</span><small>النقاط</small><strong id="finalScore">60</strong></div>
+          <div><span>⏱️</span><small>الزمن</small><strong id="finalTime">00:00</strong></div>
+          <div><span>⭐</span><small>النجوم</small><strong>6</strong></div>
+        </div>
+        <button id="replayButton" class="game-button primary-button full-button" type="button">
+          <span class="button-icon">🔄</span>
+          <span class="button-label">رحلة جديدة</span>
+        </button>
+      </article>
+    </section>
+
+    <section id="arLayer" class="ar-layer" aria-hidden="true">
+      <video id="arVideo" class="ar-video" autoplay muted playsinline hidden></video>
+      <div id="arCanvasHost" class="ar-canvas-host"></div>
+      <div class="ar-top-panel">
+        <span id="arModeBadge" class="ar-mode-badge">XR</span>
+        <p id="arStatus">جاري تشغيل الواقع المعزز…</p>
+        <button id="arClose" class="ar-close-button" type="button">إنهاء AR ×</button>
+      </div>
+      <div id="arControls" class="ar-controls" aria-label="أدوات التحكم في الحيوان">
+        <button type="button" data-ar-action="rotate-right" aria-label="تدوير يمين">↻</button>
+        <button type="button" data-ar-action="rotate-left" aria-label="تدوير يسار">↺</button>
+        <button type="button" data-ar-action="scale-up" aria-label="تكبير">＋</button>
+        <button type="button" data-ar-action="scale-down" aria-label="تصغير">−</button>
+        <button type="button" data-ar-action="move-up" aria-label="تحريك للأمام">↑</button>
+        <button type="button" data-ar-action="move-down" aria-label="تحريك للخلف">↓</button>
+        <button type="button" data-ar-action="move-left" aria-label="تحريك لليسار">←</button>
+        <button type="button" data-ar-action="move-right" aria-label="تحريك لليمين">→</button>
+      </div>
+      <div class="ar-gesture-hint">اسحبي بإصبع للتدوير • استخدمي إصبعين للتكبير والتحريك</div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+  </div>
+
+  <noscript>تحتاج اللعبة إلى تفعيل JavaScript في المتصفح.</noscript>
+  <script type="module" src="./script.js"></script>
+</body>
+</html>

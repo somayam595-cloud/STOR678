@@ -1,0 +1,21 @@
+HOW TO START THE GAME
+=====================
+
+1. Extract the ZIP file completely.
+2. Open the extracted folder.
+3. Double-click START_GAME.bat.
+4. Keep the black server window open.
+5. The browser should open automatically at:
+   http://127.0.0.1:8000
+
+If you see >>>
+---------------
+You opened the Python interpreter instead of the server.
+Type: exit()
+Press Enter, close the window, then run START_GAME.bat.
+
+Manual method
+-------------
+Open Command Prompt inside this folder and run:
+python -m http.server 8000
+Then open http://127.0.0.1:8000 in Chrome or Edge.
